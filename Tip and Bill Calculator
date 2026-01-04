@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(TipCalculatorApp());
+
+class TipCalculatorApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Tip and Bill Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: TipCalculatorPage(),
+    );
+  }
+}
+
+class TipCalculatorPage extends StatefulWidget {
+  @override
+  _TipCalculatorPageState createState() => _TipCalculatorPageState();
+}
+
+class _TipCalculatorPageState extends State<TipCalculatorPage> {
+  final _billController = TextEditingController();
+  double _tipPercent = 10; // Default tip percentage
+  double _billAmount = 0.0;
+  double _tipAmount = 0.0;
+  double _totalAmount = 0.0;
+
+  void _calculate() {
+    setState(() {
+      _billAmount = double.tryParse(_billController.text) ?? 0.0;
+      _tipAmount = _billAmount * _tipPercent / 100;
+      _totalAmount = _billAmount + _tipAmount;
+    });
+  }
+
+  @override
+  void dispose() {
+    _billController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Tip and Bill Calculator'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _billController,
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: 'Enter bill amount',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 20),
+
+            Text('Select tip percentage: ${_tipPercent.toInt()}%'),
+            Slider(
+              value: _tipPercent,
+              min: 0,
+              max: 50,
+              divisions: 50,
+              label: '${_tipPercent.toInt()}%',
+              onChanged: (value) {
+                setState(() {
+                  _tipPercent = value;
+                });
+              },
+            ),
+            SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: _calculate,
+              child: Text('Calculate'),
+            ),
+
+            SizedBox(height: 30),
+
+            Text('Bill amount: ${_billAmount.toStringAsFixed(2)}'),
+            Text('Tip (${_tipPercent.toInt()}%): ${_tipAmount.toStringAsFixed(2)}'),
+            Text('Total amount: ${_totalAmount.toStringAsFixed(2)}'),
+          ],
+        ),
+      ),
+    );
+  }
+}
